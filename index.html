@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نقط يحيى بويسردان</title>
+<style>
+:root {
+  --ink: #1f2430;
+  --muted: #6b7280;
+  --paper: #fff8f0;
+  --card: #ffffff;
+  --line: #efe6da;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Tajawal", "Segoe UI", Tahoma, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.6;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: 40px;
+}
+header {
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 22px;
+  padding: 28px 20px 26px;
+  color: #fff;
+  background: linear-gradient(120deg, #ff7a59 0%, #ff4f7b 45%, #7b5cff 100%);
+  border-radius: 0 0 24px 24px;
+}
+header h1 { margin: 0; font-size: 1.7rem; text-wrap: balance; }
+header p { margin: 6px 0 0; opacity: .92; font-size: .95rem; }
+.status { text-align: center; color: var(--muted); margin: 0 0 14px; min-height: 1.3em; }
+.table-box {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow-x: auto;
+  box-shadow: 0 6px 18px rgba(31, 36, 48, .08);
+}
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+thead th {
+  color: #fff;
+  background: linear-gradient(120deg, #ff7a59 0%, #ff4f7b 45%, #7b5cff 100%);
+  font-size: .85rem;
+  font-weight: 700;
+}
+thead tr:first-child th { font-size: .95rem; }
+thead tr:last-child th { background: linear-gradient(120deg, #ff9e83 0%, #ff7798 45%, #9d86ff 100%); font-weight: 600; }
+tbody th {
+  text-align: start;
+  padding-inline-start: 14px;
+  min-width: 190px;
+  color: #fff;
+  background: var(--c);
+  font-weight: 600;
+  font-size: .95rem;
+}
+tbody th small { display: block; font-weight: 400; font-size: .78rem; opacity: .9; }
+td.score { font-weight: 700; color: var(--ink); }
+td.score.empty { color: #b0b5bd; font-weight: 400; background: #f7f7f7; }
+td.score.filled { background: color-mix(in srgb, var(--c) 12%, white); }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+.note { max-width: 1100px; margin: 18px auto 0; color: var(--muted); font-size: .85rem; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>نقط يحيى بويسردان</h1>
+  <p>القسم TCSF-1 · الدورة الأولى والثانية</p>
+</header>
+
+<p class="status" id="status"></p>
+
+<div class="table-box">
+  <table>
+    <thead>
+      <tr>
+        <th rowspan="2">المادة</th>
+        <th colspan="4">الدورة الأولى</th>
+        <th colspan="4">الدورة الثانية</th>
+      </tr>
+      <tr>
+        <th>فرض 1</th><th>فرض 2</th><th>فرض 3</th><th>فرض 4</th>
+        <th>فرض 1</th><th>فرض 2</th><th>فرض 3</th><th>فرض 4</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<p class="note">الإنجليزية من 10 والباقي من 20. المواظبة والسلوك ماعندها نقط فهاد الصفحة.</p>
+
+<script>
+const SUBJECTS = [
+  { id: 'islam',   name: 'التربية الإسلامية', coef: 2, max: 20, color: '#2a9d8f' },
+  { id: 'arabic',  name: 'اللغة العربية',      coef: 2, max: 20, color: '#e76f51' },
+  { id: 'hist',    name: 'التاريخ والجغرافيا', coef: 2, max: 20, color: '#c08a2b' },
+  { id: 'phil',    name: 'الفلسفة',            coef: 2, max: 20, color: '#8e5bd9' },
+  { id: 'french',  name: 'اللغة الفرنسية',     coef: 3, max: 20, color: '#3a86ff' },
+  { id: 'english', name: 'اللغة الإنجليزية',   coef: 3, max: 10, color: '#ff4f7b' },
+  { id: 'math',    name: 'الرياضيات',          coef: 4, max: 20, color: '#ff7a1a' },
+  { id: 'physics', name: 'الفيزياء والكيمياء', coef: 4, max: 20, color: '#1b998b' },
+  { id: 'svt',     name: 'علوم الحياة والأرض', coef: 4, max: 20, color: '#5aa02c' },
+  { id: 'it',      name: 'المعلوميات',         coef: 2, max: 20, color: '#4361ee' },
+  { id: 'sport',   name: 'التربية البدنية',    coef: 2, max: 20, color: '#d62828' },
+];
+
+function fmt(v) { return String(v).replace('.', ','); }
+
+function render(scores) {
+  const tbody = document.getElementById('rows');
+  tbody.innerHTML = '';
+  for (const s of SUBJECTS) {
+    const tr = document.createElement('tr');
+    tr.style.setProperty('--c', s.color);
+
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = s.name;
+    const small = document.createElement('small');
+    small.textContent = 'معامل ' + s.coef + ' · من ' + s.max;
+    th.appendChild(small);
+    tr.appendChild(th);
+
+    for (const p of [1, 2]) {
+      for (const t of [1, 2, 3, 4]) {
+        const v = scores[s.id + '.' + p + '.' + t];
+        const td = document.createElement('td');
+        td.className = 'score ' + (typeof v === 'number' ? 'filled' : 'empty');
+        td.style.setProperty('--c', s.color);
+        td.textContent = typeof v === 'number' ? fmt(v) : '—';
+        tr.appendChild(td);
+      }
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+async function load() {
+  const status = document.getElementById('status');
+  try {
+    const res = await fetch('data.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    render(data.scores || {});
+    status.textContent = '';
+  } catch (e) {
+    render({});
+    status.textContent = 'تعذر تحميل data.json. تأكد أن الملف موجود فنفس المجلد.';
+  }
+}
+
+load();
+</script>
+</body>
+</html>
